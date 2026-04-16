@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>M-Pesa Pay</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #00a651;
+      --green-dark: #007a3d;
+      --green-light: #e6f7ee;
+      --green-glow: rgba(0,166,81,0.15);
+      --black: #0d0d0d;
+      --white: #fafaf8;
+      --gray: #6b7280;
+      --border: #e2e8e4;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+
+    body {
+      font-family: 'Syne', sans-serif;
+      background: var(--white);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Background geometric pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(0,166,81,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 80%, rgba(0,166,81,0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Decorative grid lines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,166,81,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,166,81,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 48px;
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 1;
+      box-shadow:
+        0 0 0 1px rgba(0,166,81,0.06),
+        0 8px 32px rgba(0,0,0,0.06),
+        0 2px 8px rgba(0,0,0,0.04);
+      animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top accent bar */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 3px;
+      background: linear-gradient(90deg, var(--green), #00d166);
+      border-radius: 0 0 4px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: white;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--gray);
+      font-family: 'DM Mono', monospace;
+      margin-top: 2px;
+    }
+
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--gray);
+      font-weight: 400;
+      margin-bottom: 32px;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--black);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--gray);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    input {
+      width: 100%;
+      height: 52px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      color: var(--black);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      padding: 0 16px;
+    }
+
+    input.has-prefix { padding-left: 52px; }
+
+    input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px var(--green-glow);
+      background: #fff;
+    }
+
+    input::placeholder { color: #b0b8b4; }
+
+    /* Amount display */
+    .amount-display {
+      background: var(--green-light);
+      border: 1.5px solid rgba(0,166,81,0.2);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .amount-label {
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      color: var(--green-dark);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .amount-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--green-dark);
+      letter-spacing: -0.5px;
+    }
+
+    .amount-value span {
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    button {
+      width: 100%;
+      height: 54px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--green-dark);
+      box-shadow: 0 4px 20px rgba(0,166,81,0.3);
+      transform: translateY(-1px);
+    }
+
+    button:active:not(:disabled) { transform: translateY(0); }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-icon { font-size: 18px; }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Status message */
+    .status {
+      margin-top: 20px;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .status.success {
+      background: var(--green-light);
+      border: 1.5px solid rgba(0,166,81,0.25);
+      color: var(--green-dark);
+      display: flex;
+    }
+
+    .status.error {
+      background: #fef2f2;
+      border: 1.5px solid rgba(220,38,38,0.2);
+      color: var(--red);
+      display: flex;
+    }
+
+    .status.pending {
+      background: #fffbeb;
+      border: 1.5px solid rgba(217,119,6,0.2);
+      color: var(--amber);
+      display: flex;
+    }
+
+    .status-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    .status-body { display: flex; flex-direction: column; gap: 2px; }
+
+    .status-title { font-weight: 700; }
+
+    .status-detail {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 400;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    /* Receipt details */
+    .receipt {
+      margin-top: 16px;
+      background: #fff;
+      border: 1.5px solid rgba(0,166,81,0.15);
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+      animation: fadeIn 0.4s ease both;
+    }
+
+    .receipt-header {
+      background: var(--green-light);
+      padding: 12px 18px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-family: 'DM Mono', monospace;
+      color: var(--green-dark);
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .receipt-row:last-child { border-bottom: none; }
+
+    .receipt-key {
+      color: var(--gray);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .receipt-val {
+      font-weight: 600;
+      color: var(--black);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray);
+      font-family: 'DM Mono', monospace;
+      margin-top: 20px;
+    }
+
+    .footer-note strong { color: var(--green-dark); }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">M-Pesa Pay</span>
+      <span class="brand-sub">Powered by Daraja API</span>
+    </div>
+  </div>
+
+  <h1>Send Payment</h1>
+  <p class="subtitle">Enter the customer's phone number and amount below.</p>
+
+  <div class="field">
+    <label>Phone Number</label>
+    <div class="input-wrap">
+      <span class="input-prefix">+254</span>
+      <input
+        type="tel"
+        id="phone"
+        class="has-prefix"
+        placeholder="7XX XXX XXX"
+        maxlength="9"
+        inputmode="numeric"
+      />
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Amount (KES)</label>
+    <div class="input-wrap">
+      <input
+        type="number"
+        id="amount"
+        placeholder="0"
+        min="1"
+        max="150000"
+        oninput="updateAmountDisplay()"
+      />
+    </div>
+  </div>
+
+  <div class="amount-display">
+    <span class="amount-label">Total to charge</span>
+    <span class="amount-value" id="amount-display"><span>KES</span> 0.00</span>
+  </div>
+
+  <button id="pay-btn" onclick="pay()">
+    <span class="btn-icon">📲</span>
+    <span id="btn-text">Send STK Push</span>
+    <div class="spinner" id="spinner"></div>
+  </button>
+
+  <div class="status" id="status">
+    <span class="status-icon" id="status-icon"></span>
+    <div class="status-body">
+      <span class="status-title" id="status-title"></span>
+      <span class="status-detail" id="status-detail"></span>
+    </div>
+  </div>
+
+  <div class="receipt" id="receipt">
+    <div class="receipt-header">Payment Receipt</div>
+    <div class="receipt-row">
+      <span class="receipt-key">Receipt No.</span>
+      <span class="receipt-val" id="r-receipt">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-key">Amount</span>
+      <span class="receipt-val" id="r-amount">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-key">Phone</span>
+      <span class="receipt-val" id="r-phone">—</span>
+    </div>
+    <div class="receipt-row">
+      <span class="receipt-key">Date</span>
+      <span class="receipt-val" id="r-date">—</span>
+    </div>
+  </div>
+
+  <p class="footer-note">🔒 Secured by <strong>Safaricom M-Pesa</strong> · Sandbox mode</p>
+</div>
+
+<script>
+  function updateAmountDisplay() {
+    const val = parseFloat(document.getElementById('amount').value) || 0;
+    document.getElementById('amount-display').innerHTML =
+      `<span>KES</span> ${val.toLocaleString('en-KE', { minimumFractionDigits: 2 })}`;
+  }
+
+  function setStatus(type, icon, title, detail) {
+    const el = document.getElementById('status');
+    el.className = `status ${type}`;
+    document.getElementById('status-icon').textContent = icon;
+    document.getElementById('status-title').textContent = title;
+    document.getElementById('status-detail').textContent = detail;
+  }
+
+  function setLoading(loading) {
+    const btn = document.getElementById('pay-btn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btn-text');
+    btn.disabled = loading;
+    spinner.style.display = loading ? 'block' : 'none';
+    btnText.textContent = loading ? 'Processing…' : 'Send STK Push';
+    document.querySelector('.btn-icon').style.display = loading ? 'none' : 'inline';
+  }
+
+  async function pay() {
+    const rawPhone = document.getElementById('phone').value.trim();
+    const amount = document.getElementById('amount').value.trim();
+
+    // Basic validation
+    if (!rawPhone || rawPhone.length < 9) {
+      setStatus('error', '⚠️', 'Invalid phone number', 'Enter a valid 9-digit number e.g. 708374149');
+      return;
+    }
+    if (!amount || parseFloat(amount) < 1) {
+      setStatus('error', '⚠️', 'Invalid amount', 'Enter an amount of at least KES 1');
+      return;
+    }
+
+    const phone = '254' + rawPhone.replace(/^0/, '');
+    document.getElementById('receipt').style.display = 'none';
+    setLoading(true);
+    setStatus('pending', '⏳', 'Sending STK Push…', 'Check the customer\'s phone for the M-Pesa prompt.');
+
+    try {
+      const res = await fetch('/pay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, amount: parseFloat(amount) })
+      });
+
+      const json = await res.json();
+
+      if (json.success && json.data?.ResponseCode === '0') {
+        setStatus('success', '✅', 'STK Push sent!', 'Customer should enter their M-Pesa PIN to complete payment.');
+        // Poll for callback result (optional — depends on your backend exposing it)
+      } else {
+        const msg = json.error?.errorMessage || json.data?.ResponseDescription || 'Something went wrong.';
+        setStatus('error', '❌', 'Request failed', msg);
+      }
+    } catch (err) {
+      setStatus('error', '❌', 'Network error', 'Could not reach the server. Is it running?');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Allow Enter key to submit
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') pay();
+  });
+
+  // Format phone input — digits only
+  document.getElementById('phone').addEventListener('input', function () {
+    this.value = this.value.replace(/\D/g, '');
+  });
+</script>
+</body>
+</html>
